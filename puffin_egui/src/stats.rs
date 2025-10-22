@@ -60,12 +60,12 @@ pub fn ui(
         egui::Grid::new("table")
             .spacing([32.0, ui.spacing().item_spacing.y])
             .show(ui, |ui| {
-                ui.heading("Thread");
+                // ui.heading("Thread");
                 ui.heading("Location");
                 ui.heading("Function Name");
                 ui.heading("Scope Name");
                 ui.heading("Count");
-                ui.heading("Size");
+                // ui.heading("Size");
                 ui.heading("Total self time");
                 ui.heading("Mean self time");
                 ui.heading("Max self time");
@@ -76,11 +76,19 @@ pub fn ui(
                         continue;
                     };
 
-                    if !options.filter.include(scope_details.name()) {
-                        return;
+                    if !options.filter.is_empty() {
+                        if !(options.filter.include(&scope_details.function_name)
+                            || options.filter.include(&scope_details.file_path)
+                            || scope_details
+                                .scope_name
+                                .as_ref()
+                                .is_some_and(|sn| options.filter.include(sn)))
+                        {
+                            continue;
+                        }
                     }
 
-                    ui.label(&key.thread_name);
+                    // ui.label(&key.thread_name);
                     ui.label(scope_details.location());
                     ui.label(scope_details.function_name.as_str());
 
@@ -90,7 +98,7 @@ pub fn ui(
                         ui.label("-");
                     }
                     ui.monospace(format!("{:>5}", stats.count));
-                    ui.monospace(format!("{:>6.1} kB", stats.bytes as f32 * 1e-3));
+                    // ui.monospace(format!("{:>6.1} kB", stats.bytes as f32 * 1e-3));
                     ui.monospace(format!("{:>8.1} µs", stats.total_self_ns as f32 * 1e-3));
                     ui.monospace(format!(
                         "{:>8.1} µs",
